@@ -1,0 +1,56 @@
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local hrp = character:WaitForChild("HumanoidRootPart")
+
+local numBalls = 10 
+local radius = 8   
+local rotationSpeed = 2 
+local floatSpeed = 3   
+local floatAmplitude = 1 
+local balls = {}
+
+for i = 1, numBalls do
+	local orb = Instance.new("Part")
+	orb.Shape = Enum.PartType.Ball
+	orb.Size = Vector3.new(2, 2, 2)
+	orb.Anchored = true
+	orb.CanCollide = false
+	orb.Material = Enum.Material.Neon
+	orb.Parent = workspace
+	
+	local light = Instance.new("PointLight")
+	light.Brightness = 5
+	light.Parent = orb
+	
+	table.insert(balls, orb)
+end
+
+local timePassed = 0
+
+_track(RunService.Heartbeat:Connect(function(dt)
+	if not hrp or not hrp.Parent then return end
+	timePassed += dt
+	
+	for i, orb in ipairs(balls) do
+		local angle = (timePassed * rotationSpeed) + (i * (math.pi * 2 / numBalls))
+		
+		local x = math.cos(angle) * radius
+		local z = math.sin(angle) * radius
+		
+		local yOffset = math.sin(timePassed * floatSpeed + i) * floatAmplitude
+		
+		local targetPos = hrp.Position + Vector3.new(x, yOffset + 2, z)
+		orb.Position = targetPos
+		
+		local hue = (timePassed * 0.2 + (i/numBalls)) % 1
+		local color = Color3.fromHSV(hue, 0.8, 1)
+		orb.Color = color
+		if orb:FindFirstChild("PointLight") then
+			orb.PointLight.Color = color
+		end
+	end
+end))
+
+wait(0.2)
